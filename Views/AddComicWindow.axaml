@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:BookTrack.ViewModels"
+		x:Class="BookTrack.Views.AddComicWindow"
+        Title="Добавить комикс"
+        Width="400"
+        Height="400"
+        WindowStartupLocation="CenterOwner"
+		x:DataType="vm:AddComicViewModel">
+    <StackPanel Margin="20"
+				Spacing="10">
+		<TextBlock Text="Название"/>
+		<TextBox Text="{Binding Title}"/>
+		
+		<TextBlock Text="Иллюстратор"/>
+		<TextBox Text="{Binding Illustrator}"/>
+		
+		<TextBlock Text="Номер комикса"/>
+		<TextBox Text="{Binding Number}"/>
+
+		<StackPanel Orientation="Horizontal"
+			HorizontalAlignment="Center"
+			Spacing="30"
+			Margin="0,15,0,0">
+
+			<Button Content="Добавить"
+					Command="{Binding AddComicCommand}"/>
+			<Button Content="Отмена"
+					Command="{Binding CloseWindowViewCommand}"/>
+
+		</StackPanel>
+	</StackPanel>
+</Window>

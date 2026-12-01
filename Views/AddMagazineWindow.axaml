@@ -1,0 +1,34 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:BookTrack.ViewModels"
+		x:Class="BookTrack.Views.AddMagazineWindow"
+        Title="Добавить журнал"
+        Width="400"
+        Height="400"
+        WindowStartupLocation="CenterOwner"
+		x:DataType="vm:AddMagazineViewModel">
+	<StackPanel Margin="20"
+				Spacing="10">
+		<TextBlock Text="Название"/>
+		<TextBox Text="{Binding Title}"/>
+		
+		<TextBlock Text="Номер выпуска"/>
+		<TextBox Text="{Binding IssueNumber}"/>
+		
+		<TextBlock Text="Дата выпуска"/>
+		<DatePicker SelectedDate="{Binding ReleaseDate}"
+					DayFormat="dd.MM.yyyy"
+					MinYear="{Binding MinDate}"
+					MaxYear="{Binding MaxDate}"/>
+		
+		<StackPanel Orientation="Horizontal"
+                HorizontalAlignment="Center"
+                Spacing="30"
+                Margin="0,15,0,0">
+			<Button Content="Добавить"
+					Command="{Binding AddMagazineCommand}"/>
+			<Button Content="Отмена"
+					Command="{Binding CloseWindowViewCommand}"/>
+		</StackPanel>
+	</StackPanel>
+</Window>

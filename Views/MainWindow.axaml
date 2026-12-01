@@ -1,0 +1,180 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:BookTrack.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
+		xmlns:models="using:BookTrack"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="BookTrack.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="BookTrack">
+
+
+	<TabControl>
+		<TabItem Header="Книги">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="3*"/>
+					<ColumnDefinition Width="*"/>
+				</Grid.ColumnDefinitions>
+				
+				<dg:DataGrid Grid.Column="0"
+                     ItemsSource="{Binding Books}"
+					 SelectedItem="{Binding SelectedBook}"
+                     AutoGenerateColumns="False"
+					 IsReadOnly="True">
+					
+					<dg:DataGrid.Columns>
+						<dg:DataGridTextColumn Header="Название"
+											   Binding="{Binding Title}"
+											   Width="2*"/>
+						<dg:DataGridTextColumn Header="Автор"
+											   Binding="{Binding Author}"
+											   Width="2*"/>
+						<dg:DataGridTextColumn Header="Кол-во страниц"
+											   Binding="{Binding NumberOfPages}"
+											   Width="1.5*"/>
+						<dg:DataGridTextColumn Header="Жанр"
+											   Binding="{Binding Genre}"
+											   Width="1.5*"/>
+						<dg:DataGridTextColumn Header="ISBN"
+											   Binding="{Binding ISBN}"
+											   Width="2*"/>
+					</dg:DataGrid.Columns>
+				</dg:DataGrid>
+				
+				<StackPanel Grid.Column="1">
+					<Button Content="Добавить книгу"
+							HorizontalAlignment="Right"
+							Command="{Binding OpenAddBookViewCommand}"
+							Margin="10"/>
+					<Button	Content="Удалить книгу"
+							HorizontalAlignment="Right"
+							Command="{Binding RemoveItemCommand}"
+							CommandParameter="Book"
+							Margin="10"/>
+					<Button Content="Отсортировать"
+							HorizontalAlignment="Right"
+							Command="{Binding SortCommand}"
+							Margin="10"/>
+					<Button Content="Экспорт в json"
+							HorizontalAlignment="Right"
+							Command="{Binding OpenExportFilePickerCommand}"
+							Margin="10"/>
+					<Button Content="Импорт из json"
+							HorizontalAlignment="Right"
+							Command="{Binding OpenImportFilePickerCommand}"
+							Margin="10"/>
+							
+				</StackPanel>
+			</Grid>
+		</TabItem>
+		<TabItem Header="Журналы">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="3*"/>
+					<ColumnDefinition Width="*"/>
+				</Grid.ColumnDefinitions>
+				
+				<dg:DataGrid Grid.Column="0"
+							 SelectedItem="{Binding SelectedMagazine}"
+							 ItemsSource="{Binding Magazines}"
+							 AutoGenerateColumns="False"
+							 IsReadOnly="True">
+					<dg:DataGrid.Columns>
+						<dg:DataGridTextColumn Header="Название"
+											   Binding="{Binding Title}"
+											   Width="2*"/>
+
+						<dg:DataGridTextColumn Header="Номер выпуска"
+											   Binding="{Binding IssueNumber}"
+											   Width="*"/>
+
+						<dg:DataGridTextColumn Header="Дата выхода"
+											   Binding="{Binding ReleaseDate, StringFormat='{}{0:dd.MM.yyyy}'}"
+											   Width="*"/>
+					</dg:DataGrid.Columns>
+				</dg:DataGrid>
+				
+				<StackPanel Grid.Column="1">
+					<Button Content="Добавить журнал"
+							HorizontalAlignment="Right"
+							Command="{Binding OpenAddMagazineViewCommand}"
+							Margin="10"/>
+					<Button	Content="Удалить журнал"
+							HorizontalAlignment="Right"
+							Command="{Binding RemoveItemCommand}"
+							CommandParameter="Magazine"
+							Margin="10"/>
+					<Button Content="Отсортировать"
+							HorizontalAlignment="Right"
+							Command="{Binding SortCommand}"
+							Margin="10"/>
+					<Button Content="Экспорт в json"
+							HorizontalAlignment="Right"
+							Command="{Binding OpenExportFilePickerCommand}"
+							Margin="10"/>
+					<Button Content="Импорт из json"
+							HorizontalAlignment="Right"
+							Command="{Binding OpenImportFilePickerCommand}"
+							Margin="10"/>
+				</StackPanel>
+			</Grid>
+		</TabItem>
+		<TabItem Header="Комиксы">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="3*"/>
+					<ColumnDefinition Width="*"/>
+				</Grid.ColumnDefinitions>
+				
+				<dg:DataGrid Grid.Column="0"
+							 SelectedItem="{Binding SelectedComic}"
+							 ItemsSource="{Binding Comics}"
+							 AutoGenerateColumns="False"
+							 IsReadOnly="True">
+					<dg:DataGrid.Columns>
+						<dg:DataGridTextColumn Header="Название"
+											   Binding="{Binding Title}"
+											   Width="2*"/>
+
+						<dg:DataGridTextColumn Header="Иллюстратор"
+											   Binding="{Binding Illustrator}"
+											   Width="2*"/>
+
+						<dg:DataGridTextColumn Header="Номер"
+											   Binding="{Binding Number}"
+											   Width="*"/>
+					</dg:DataGrid.Columns>
+				</dg:DataGrid>
+				
+				<StackPanel Grid.Column="1">
+					<Button Content="Добавить комикс"
+							HorizontalAlignment="Right"
+							Command="{Binding OpenAddComicViewCommand}"
+							Margin="10"/>
+					<Button	Content="Удалить комикс"
+							HorizontalAlignment="Right"
+							Command="{Binding RemoveItemCommand}"
+							CommandParameter="Comic"
+							Margin="10"/>
+					<Button Content="Отсортировать"
+							HorizontalAlignment="Right"
+							Command="{Binding SortCommand}"
+							Margin="10"/>
+					<Button Content="Экспорт в json"
+							HorizontalAlignment="Right"
+							Command="{Binding OpenExportFilePickerCommand}"
+							Margin="10"/>
+					<Button Content="Импорт из json"
+							HorizontalAlignment="Right"
+							Command="{Binding OpenImportFilePickerCommand}"
+							Margin="10"/>
+				</StackPanel>
+			</Grid>
+		</TabItem>
+	</TabControl>
+	
+</Window>
