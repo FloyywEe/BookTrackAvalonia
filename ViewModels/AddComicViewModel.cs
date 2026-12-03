@@ -1,46 +1,64 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using System;
-using System.ComponentModel.DataAnnotations;
+﻿using System;
+using ReactiveUI;
+using ReactiveUI.SourceGenerators;
+using ReactiveUI.Validation.Extensions;
+using ReactiveUI.Validation.Helpers;
+using ReactiveUI.Binding;
+using ReactiveUI.Primitives;
 
 namespace BookTrack.ViewModels
 {
-    public partial class AddComicViewModel : ObservableValidator
+    public partial class AddComicViewModel : ReactiveValidationObject
     {
-        [ObservableProperty]
-        [NotifyDataErrorInfo]
-        [Required(ErrorMessage = "Введите название комикса")]
+        [Reactive]
         private string _title = string.Empty;
-        [ObservableProperty]
-        [NotifyDataErrorInfo]
-        [Required(ErrorMessage = "Введите иллюстратора")]
+        [Reactive]
         private string _illustrator = string.Empty;
-        [ObservableProperty]
-        [NotifyDataErrorInfo]
-        [Required(ErrorMessage = "Введите номер комикса")]
-        [RegularExpression(@"^[1-9]\d*$", ErrorMessage = "Введите целое положительное число")]
+        [Reactive]
         private string _number = string.Empty;
         private readonly Library _library;
         public event Action? CloseRequested;
+        public ReactiveCommand<RxVoid, RxVoid> AddComicCommand { get; }
 
         public AddComicViewModel(Library library)
         {
             _library = library;
+
+            this.ValidationRule(
+                vm => vm.Title,
+                title => !string.IsNullOrWhiteSpace(title),
+                "Введите название комикса"
+                );
+
+            this.ValidationRule(
+                vm => vm.Illustrator,
+                illustrator => !string.IsNullOrWhiteSpace(illustrator),
+                "Введите иллюстратора"
+                );
+
+            this.ValidationRule(
+                vm => vm.Number,
+                number => !string.IsNullOrWhiteSpace(number)
+                    ? int.TryParse(number, out int result) && result > 0
+                    : false,
+                number => string.IsNullOrWhiteSpace(number)
+                    ? "Введите номер комикса"
+                    : "Введите целое положительное число"
+                );
+
+            var canExecute = this.WhenAnyValueUnsafe(vm => vm.HasErrors)
+                .Select(x => !x);
+
+            AddComicCommand = ReactiveCommand.Create(AddComic, canExecute);
         }
 
-        [RelayCommand]
         public void AddComic()
         {
-            ValidateAllProperties();
-
-            if (HasErrors)
-                return;
-
             _library.AddItem(new Comic(Title, Illustrator, int.Parse(Number)));
             CloseRequested?.Invoke();
         }
 
-        [RelayCommand]
+        [ReactiveCommand]
         public void CloseWindowView()
         {
             CloseRequested?.Invoke();

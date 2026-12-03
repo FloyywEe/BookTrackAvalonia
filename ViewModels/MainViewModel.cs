@@ -1,20 +1,19 @@
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.ObjectModel;
-using System.Reflection.PortableExecutable;
+using ReactiveUI;
+using ReactiveUI.SourceGenerators;
 
 namespace BookTrack.ViewModels;
 
-public partial class MainViewModel : ViewModelBase
+public partial class MainViewModel : ReactiveObject
 {
     private readonly Library _library;
 
-    [ObservableProperty]
+    [Reactive]
     private Book? _selectedBook;
-    [ObservableProperty]
+    [Reactive]
     private Magazine? _selectedMagazine;
-    [ObservableProperty]
+    [Reactive]
     private Comic? _selectedComic;
     public ObservableCollection<Book> Books { get; }
     public ObservableCollection<Magazine> Magazines { get; }
@@ -71,7 +70,7 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
+    [ReactiveCommand]
     public void RemoveItem(string type)
     {
         switch (type)
@@ -91,37 +90,37 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
+    [ReactiveCommand]
     public void Sort()
     {
         _library.Sort(false);
     }
 
-    [RelayCommand]
+    [ReactiveCommand]
     public void OpenExportFilePicker()
     {
         ExportLibraryRequested?.Invoke();
     }
 
-    [RelayCommand]
+    [ReactiveCommand]
     public void OpenImportFilePicker()
     {
         ImportLibraryRequested?.Invoke();
     }
 
-    [RelayCommand]
+    [ReactiveCommand]
     public void OpenAddBookView()
     {
         AddBookWindowRequested?.Invoke();
     }
 
-    [RelayCommand]
+    [ReactiveCommand]
     public void OpenAddMagazineView()
     {
         AddMagazineWindowRequested?.Invoke();
     }
 
-    [RelayCommand]
+    [ReactiveCommand]
     public void OpenAddComicView()
     {
         AddComicWindowRequested?.Invoke();

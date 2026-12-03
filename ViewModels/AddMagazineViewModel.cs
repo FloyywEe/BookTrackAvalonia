@@ -1,47 +1,62 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
+﻿using ReactiveUI.Validation.Extensions;
+using ReactiveUI.SourceGenerators;
+using ReactiveUI.Validation.Helpers;
 using System;
-using System.ComponentModel.DataAnnotations;
+using ReactiveUI.Binding;
+using ReactiveUI;
+using ReactiveUI.Primitives;
 
 namespace BookTrack.ViewModels
 {
-    public partial class AddMagazineViewModel : ObservableValidator
+    public partial class AddMagazineViewModel : ReactiveValidationObject
     {
-        [ObservableProperty]
-        [NotifyDataErrorInfo]
-        [Required(ErrorMessage ="Введите название журнала")]
+        [Reactive]
         private string _title = string.Empty;
-        [ObservableProperty]
-        [NotifyDataErrorInfo]
-        [Required(ErrorMessage = "Введите номер выпуска")]
-        [RegularExpression(@"^[1-9]\d*$", ErrorMessage = "Введите целое положительное число")]
+        [Reactive]
         private string _issueNumber = string.Empty;
-        [ObservableProperty]
+        [Reactive]
         private DateTimeOffset _releaseDate = DateTimeOffset.Now.Date;
-        [ObservableProperty]
+        [Reactive]
         private DateTimeOffset _maxDate = DateTimeOffset.Now.Date;
-        [ObservableProperty]
+        [Reactive]
         private DateTimeOffset _minDate = DateTimeOffset.Parse("2000-01-01");
         public event Action? CloseRequested;
         private readonly Library _library;
+        public ReactiveCommand<RxVoid, RxVoid> AddMagazineCommand { get;  }
 
         public AddMagazineViewModel(Library library)
         {
             _library = library;
+
+            this.ValidationRule(
+                vm => vm.Title,
+                title => !string.IsNullOrWhiteSpace(title),
+                "Введите название журнала"
+                );
+
+            this.ValidationRule(
+                vm => vm.IssueNumber,
+                number => !string.IsNullOrWhiteSpace(number)
+                    ? int.TryParse(number, out int result) && result > 0
+                    : false,
+                number => string.IsNullOrWhiteSpace(number)
+                    ? "Введите номер выпуска"
+                    : "Введите целое положительное число"
+            );
+
+            var canExecute = this.WhenAnyValueUnsafe(vm => vm.HasErrors)
+                .Select(x => !x);
+
+            AddMagazineCommand = ReactiveCommand.Create(AddMagazine, canExecute);
         }
 
-        [RelayCommand]
         public void AddMagazine()
         {
-            ValidateAllProperties();
-
-            if (HasErrors)
-                return;
-
             _library.AddItem(new Magazine(Title, int.Parse(IssueNumber), ReleaseDate.DateTime));
             CloseRequested?.Invoke();
         }
-        [RelayCommand]
+
+        [ReactiveCommand]
         public void CloseWindowView()
         {
             CloseRequested?.Invoke();

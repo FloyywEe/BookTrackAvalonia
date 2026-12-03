@@ -1,5 +1,7 @@
 ﻿using Avalonia;
+using ReactiveUI.Avalonia;
 using System;
+
 
 namespace BookTrack;
 
@@ -20,5 +22,6 @@ sealed class Program
             .WithDeveloperTools()
 #endif
             .WithInterFont()
-            .LogToTrace();
+            .LogToTrace()
+            .UseReactiveUI(_ => { });
 }

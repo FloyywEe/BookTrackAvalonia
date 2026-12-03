@@ -1,56 +1,73 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using System.ComponentModel.DataAnnotations;
-using System;
+﻿using System;
+using ReactiveUI;
+using ReactiveUI.Validation.Helpers;
+using ReactiveUI.SourceGenerators;
+using ReactiveUI.Validation.Extensions;
+using ReactiveUI.Binding;
+using ReactiveUI.Primitives;
 
 namespace BookTrack.ViewModels
 {
-    public partial class AddBookViewModel : ObservableValidator
+    public partial class AddBookViewModel : ReactiveValidationObject
     {
-        [ObservableProperty]
-        [NotifyDataErrorInfo]
-        [Required(ErrorMessage = "Введите название книги")]
+        [Reactive]
         private string _title = string.Empty;
-        [ObservableProperty]
-        [NotifyDataErrorInfo]
-        [Required(ErrorMessage = "Введите автора")]
+        [Reactive]
         private string _author = string.Empty;
-        [ObservableProperty]
-        [NotifyDataErrorInfo]
-        [Required(ErrorMessage = "Введите количество страниц")]
-        [RegularExpression(@"^[1-9]\d*$", ErrorMessage = "Введите целое положительное число")]
+        [Reactive]
         private string _numberOfPages = string.Empty;
-        [ObservableProperty]
+        [Reactive]
         private string _genre = string.Empty;
-        [ObservableProperty]
+        [Reactive]
         private string _isbn = string.Empty;
         private readonly Library _library;
         public  event Action? CloseRequested;
-
-
+        public ReactiveCommand<RxVoid, RxVoid> AddBookCommand { get; }
         public AddBookViewModel(Library library)
         {
             _library = library;
+
+            this.ValidationRule(
+                vm => vm.Title,
+                title => !string.IsNullOrWhiteSpace(title),
+                "Введите название книги"
+                );
+
+            this.ValidationRule(
+                vm => vm.Author,
+                author => !string.IsNullOrWhiteSpace(author),
+                "Введите автора"
+                );
+
+            this.ValidationRule(
+                vm => vm.NumberOfPages,
+                numberOfPages => !string.IsNullOrWhiteSpace(numberOfPages)
+                    ? int.TryParse(numberOfPages, out int result) && result > 0
+                    : false,
+                numberOfPages => string.IsNullOrWhiteSpace(numberOfPages)
+                    ? "Введите количество страниц"
+                    : "Введите целое положительное число"
+                );
+
+            var canExecute = this.WhenAnyValueUnsafe(vm => vm.HasErrors)
+                .Select(x => !x);
+
+            AddBookCommand = ReactiveCommand.Create(AddBook, canExecute);
         }
 
-        [RelayCommand]
         public void AddBook()
         {
-            ValidateAllProperties();
-
-            if (HasErrors)
-                return;
-
-            if (Genre.Equals(string.Empty))
+            if (string.IsNullOrWhiteSpace(Genre))
                 Genre = "Без жанра";
 
-            if (Isbn.Equals(string.Empty))
+            if (string.IsNullOrWhiteSpace(Isbn))
                 Isbn = "Неизвестно";
 
             _library.AddItem(new Book(Title, Author, int.Parse(NumberOfPages), Genre, Isbn));
             CloseRequested?.Invoke();
         }
-        [RelayCommand]
+
+        [ReactiveCommand]
         public void CloseWindowView()
         {
             CloseRequested?.Invoke();
