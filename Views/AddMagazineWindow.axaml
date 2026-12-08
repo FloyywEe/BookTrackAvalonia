@@ -26,7 +26,8 @@
                 Spacing="30"
                 Margin="0,15,0,0">
 			<Button Content="Добавить"
-					Command="{Binding AddMagazineCommand}"/>
+					Command="{Binding AddMagazineCommand}"
+					IsEnabled="{Binding CanAddMagazine}"/>
 			<Button Content="Отмена"
 					Command="{Binding CloseWindowViewCommand}"/>
 		</StackPanel>

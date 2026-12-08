@@ -10,11 +10,11 @@ public partial class MainViewModel : ReactiveObject
     private readonly Library _library;
 
     [Reactive]
-    private Book? _selectedBook;
+    public partial Book? SelectedBook { get; set; }
     [Reactive]
-    private Magazine? _selectedMagazine;
+    public partial Magazine? SelectedMagazine { get; set; }
     [Reactive]
-    private Comic? _selectedComic;
+    public partial Comic? SelectedComic { get; set; }
     public ObservableCollection<Book> Books { get; }
     public ObservableCollection<Magazine> Magazines { get; }
     public ObservableCollection<Comic> Comics { get; }
@@ -76,16 +76,16 @@ public partial class MainViewModel : ReactiveObject
         switch (type)
         {
             case "Book":
-                if (_selectedBook != null)
-                    _library.RemoveItem(_selectedBook);
+                if (SelectedBook != null)
+                    _library.RemoveItem(SelectedBook);
                 break;
             case "Magazine":
-                if (_selectedMagazine != null)
-                    _library.RemoveItem(_selectedMagazine);
+                if (SelectedMagazine != null)
+                    _library.RemoveItem(SelectedMagazine);
                 break;
             case "Comic":
-                if (_selectedComic != null)
-                    _library.RemoveItem(_selectedComic);
+                if (SelectedComic != null)
+                    _library.RemoveItem(SelectedComic);
                 break;
         }
     }

@@ -24,7 +24,8 @@
 			Margin="0,15,0,0">
 
 			<Button Content="Добавить"
-					Command="{Binding AddComicCommand}"/>
+					Command="{Binding AddComicCommand}"
+					IsEnabled="{Binding CanAddComic}"/>
 			<Button Content="Отмена"
 					Command="{Binding CloseWindowViewCommand}"/>
 

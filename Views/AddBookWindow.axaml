@@ -31,7 +31,8 @@
                 Spacing="30"
                 Margin="0,15,0,0">
 			<Button Content="Добавить"
-					Command="{Binding AddBookCommand}"/>
+					Command="{Binding AddBookCommand}"
+					IsEnabled="{Binding CanAddBook}"/>
 			<Button Content="Отмена"
 					Command="{Binding CloseWindowViewCommand}"/>
 		</StackPanel>
