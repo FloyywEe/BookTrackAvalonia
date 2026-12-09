@@ -25,10 +25,10 @@ namespace BookTrack.ViewModels
         public AddComicViewModel(Library library)
         {
             _library = library;
-            this.WhenAnyValueUnsafe(vm => vm.Title)
+            this.WhenAnyValue(vm => vm.Title)
                 .CombineLatest(
-                    this.WhenAnyValueUnsafe(vm => vm.Illustrator),
-                    this.WhenAnyValueUnsafe(vm => vm.Number),
+                    this.WhenAnyValue(vm => vm.Illustrator),
+                    this.WhenAnyValue(vm => vm.Number),
                     (title, illustrator, number) =>
                         !string.IsNullOrWhiteSpace(title) &&
                         !string.IsNullOrWhiteSpace(illustrator) &&

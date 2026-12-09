@@ -15,10 +15,8 @@ namespace BookTrack.ViewModels
         public partial string Author { get; set; } = string.Empty;
         [Reactive]
         public partial string NumberOfPages { get; set; } = string.Empty;
-        [Reactive]
-        public partial string Genre { get; set; } = string.Empty;
-        [Reactive]
-        public partial string Isbn { get; set; } = string.Empty;
+        public string Genre { get; set; } = string.Empty;
+        public string Isbn { get; set; } = string.Empty;
         private readonly Library _library;
         public  event Action? CloseRequested;
         [Reactive]
@@ -28,10 +26,10 @@ namespace BookTrack.ViewModels
         {
             _library = library;
 
-            this.WhenAnyValueUnsafe(vm => vm.Title)
+            this.WhenAnyValue(vm => vm.Title)
                 .CombineLatest(
-                    this.WhenAnyValueUnsafe(vm => vm.Author),
-                    this.WhenAnyValueUnsafe(vm => vm.NumberOfPages),
+                    this.WhenAnyValue(vm => vm.Author),
+                    this.WhenAnyValue(vm => vm.NumberOfPages),
                     (title, author, numberOfPages) =>
                         !string.IsNullOrWhiteSpace(title) &&
                         !string.IsNullOrWhiteSpace(author) &&

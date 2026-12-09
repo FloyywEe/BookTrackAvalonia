@@ -9,12 +9,9 @@ public partial class MainViewModel : ReactiveObject
 {
     private readonly Library _library;
 
-    [Reactive]
-    public partial Book? SelectedBook { get; set; }
-    [Reactive]
-    public partial Magazine? SelectedMagazine { get; set; }
-    [Reactive]
-    public partial Comic? SelectedComic { get; set; }
+    public Book? SelectedBook { get; set; }
+    public Magazine? SelectedMagazine { get; set; }
+    public Comic? SelectedComic { get; set; }
     public ObservableCollection<Book> Books { get; }
     public ObservableCollection<Magazine> Magazines { get; }
     public ObservableCollection<Comic> Comics { get; }

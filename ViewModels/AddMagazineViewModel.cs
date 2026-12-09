@@ -13,12 +13,9 @@ namespace BookTrack.ViewModels
         public partial string Title { get; set; } = string.Empty;
         [Reactive]
         public partial string IssueNumber { get; set; } = string.Empty;
-        [Reactive]
-        public partial DateTimeOffset ReleaseDate { get; set; } = DateTimeOffset.Now.Date;
-        [Reactive]
-        public partial DateTimeOffset MaxDate { get; set; } = DateTimeOffset.Now.Date;
-        [Reactive]
-        public partial DateTimeOffset MinDate { get; set; } = DateTimeOffset.Parse("2000-01-01");
+        public DateTimeOffset ReleaseDate { get; set; } = DateTimeOffset.Now.Date;
+        public DateTimeOffset MaxDate { get; } = DateTimeOffset.Now.Date;
+        public DateTimeOffset MinDate { get; } = DateTimeOffset.Parse("2000-01-01");
         [Reactive]
         public partial bool CanAddMagazine { get; set; }
         public event Action? CloseRequested;
@@ -29,9 +26,9 @@ namespace BookTrack.ViewModels
         {
             _library = library;
 
-            this.WhenAnyValueUnsafe(vm => vm.Title)
+            this.WhenAnyValue(vm => vm.Title)
                 .CombineLatest(
-                this.WhenAnyValueUnsafe(vm => vm.IssueNumber),
+                this.WhenAnyValue(vm => vm.IssueNumber),
                 (title, issueNumber) =>
                     !string.IsNullOrWhiteSpace(title) &&
                     int.TryParse(issueNumber, out int result) &&
