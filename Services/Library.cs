@@ -88,7 +88,7 @@ namespace BookTrack
 
         public void Import(Stream stream)
         {
-            List<ILibraryItem> importedLibrary = JsonSerializer.Deserialize<List<ILibraryItem>>(stream, _jsonOption);
+            var importedLibrary = JsonSerializer.Deserialize<List<ILibraryItem>>(stream, _jsonOption);
             if (importedLibrary == null)
             {
                 return;

@@ -8,7 +8,7 @@ using System.Reactive.Linq;
 
 namespace BookTrack.ViewModels
 {
-    public partial class AddComicViewModel : ReactiveObject
+    public partial class AddComicViewModel : ReactiveObject, IDisposable
     {
         [Reactive]
         public partial string Title { get; set; } = string.Empty;
@@ -21,11 +21,12 @@ namespace BookTrack.ViewModels
         [Reactive]
         public partial bool CanAddComic { get; set; }
         public ReactiveCommand<Unit, Unit> AddComicCommand { get; }
+        private IDisposable? _subscription;
 
         public AddComicViewModel(Library library)
         {
             _library = library;
-            this.WhenAnyValue(vm => vm.Title)
+            _subscription = this.WhenAnyValue(vm => vm.Title)
                 .CombineLatest(
                     this.WhenAnyValue(vm => vm.Illustrator),
                     this.WhenAnyValue(vm => vm.Number),
@@ -36,18 +37,25 @@ namespace BookTrack.ViewModels
                         result > 0)
                 .Subscribe(can => CanAddComic = can);
 
-            AddComicCommand = ReactiveCommand.Create<Unit, Unit>(_ =>
-            {
-                _library.AddItem(new Comic(Title, Illustrator, int.Parse(Number)));
-                CloseRequested?.Invoke();
-                return Unit.Default;
-            });
+            AddComicCommand = ReactiveCommand.Create<Unit, Unit>(AddComic);
+        }
+
+        private Unit AddComic(Unit _)
+        {
+            _library.AddItem(new Comic(Title, Illustrator, int.Parse(Number)));
+            CloseRequested?.Invoke();
+            return Unit.Default;
         }
 
         [ReactiveCommand]
         public void CloseWindowView()
         {
             CloseRequested?.Invoke();
+        }
+
+        public void Dispose()
+        {
+            _subscription?.Dispose();
         }
     }
 }

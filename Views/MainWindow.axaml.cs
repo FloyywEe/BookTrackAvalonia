@@ -1,12 +1,14 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using BookTrack.ViewModels;
+using System;
 
 namespace BookTrack.Views;
 
 public partial class MainWindow : Window
 {
-    private Library _library;
+    private Library _library = null!;
+    private MainViewModel? _viewModel;
     public MainWindow()
     {
         InitializeComponent();
@@ -14,13 +16,14 @@ public partial class MainWindow : Window
 
     public void InitializeLibrary(Library library, MainViewModel viewModel)
     {
+        _viewModel = viewModel;
         _library = library;
-        DataContext = viewModel;
-        viewModel.AddBookWindowRequested += OpenAddBookWindow;
-        viewModel.AddMagazineWindowRequested += OpenAddMagazineWindow;
-        viewModel.AddComicWindowRequested += OpenAddComicWindow;
-        viewModel.ExportLibraryRequested += OpenExportFilePickerWindow;
-        viewModel.ImportLibraryRequested += OpenImportFilePickerWindow;
+        DataContext = _viewModel;
+        _viewModel.AddBookWindowRequested += OpenAddBookWindow;
+        _viewModel.AddMagazineWindowRequested += OpenAddMagazineWindow;
+        _viewModel.AddComicWindowRequested += OpenAddComicWindow;
+        _viewModel.ExportLibraryRequested += OpenExportFilePickerWindow;
+        _viewModel.ImportLibraryRequested += OpenImportFilePickerWindow;
     }
 
     private async void OpenAddBookWindow()
@@ -93,5 +96,21 @@ public partial class MainWindow : Window
 
         await using var stream = await file.OpenReadAsync();
         _library.Import(stream);
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        if(_viewModel != null)
+        {
+            _viewModel.AddBookWindowRequested -= OpenAddBookWindow;
+            _viewModel.AddComicWindowRequested -= OpenAddComicWindow;
+            _viewModel.AddMagazineWindowRequested -= OpenAddMagazineWindow;
+            _viewModel.ExportLibraryRequested -= OpenExportFilePickerWindow;
+            _viewModel.ImportLibraryRequested -= OpenImportFilePickerWindow;
+            _viewModel.Dispose();
+            _viewModel = null;
+        }
+
+        base.OnClosed(e);
     }
 }

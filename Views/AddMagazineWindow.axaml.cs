@@ -1,11 +1,13 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using BookTrack.ViewModels;
+using System;
 
 namespace BookTrack.Views
 {
     public partial class AddMagazineWindow : Window
     {
+        private AddMagazineViewModel? _viewModel;
         public AddMagazineWindow()
         {
             InitializeComponent();
@@ -18,15 +20,27 @@ namespace BookTrack.Views
 
         public void InitializeLibrary(Library library)
         {
-            var viewModel = new AddMagazineViewModel(library);
+            _viewModel = new AddMagazineViewModel(library);
 
-            viewModel.CloseRequested += CloseWindow;
-            DataContext = viewModel;
+            _viewModel.CloseRequested += CloseWindow;
+            DataContext = _viewModel;
         }
 
         private void CloseWindow()
         {
             this.Close();
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            if(_viewModel != null)
+            {
+                _viewModel.CloseRequested -= CloseWindow;
+                _viewModel.Dispose();
+                _viewModel = null;
+            }
+
+            base.OnClosed(e);
         }
     }
 }

@@ -7,7 +7,7 @@ using System.Reactive.Linq;
 
 namespace BookTrack.ViewModels
 {
-    public partial class AddBookViewModel : ReactiveObject
+    public partial class AddBookViewModel : ReactiveObject, IDisposable
     {
         [Reactive]
         public partial string Title { get; set; } = string.Empty;
@@ -22,11 +22,12 @@ namespace BookTrack.ViewModels
         [Reactive]
         public partial bool CanAddBook { get; set; }
         public ReactiveCommand<Unit, Unit> AddBookCommand { get; }
+        private IDisposable? _subscription;
         public AddBookViewModel(Library library)
         {
             _library = library;
 
-            this.WhenAnyValue(vm => vm.Title)
+            _subscription = this.WhenAnyValue(vm => vm.Title)
                 .CombineLatest(
                     this.WhenAnyValue(vm => vm.Author),
                     this.WhenAnyValue(vm => vm.NumberOfPages),
@@ -37,24 +38,31 @@ namespace BookTrack.ViewModels
                         result > 0)
                 .Subscribe(can => CanAddBook = can);
 
-            AddBookCommand = ReactiveCommand.Create<Unit, Unit>(_ =>
-            {
-                if (string.IsNullOrWhiteSpace(Genre))
-                    Genre = "Без жанра";
+            AddBookCommand = ReactiveCommand.Create<Unit, Unit>(AddBook);
+        }
 
-                if (string.IsNullOrWhiteSpace(Isbn))
-                    Isbn = "Неизвестно";
+        private Unit AddBook(Unit _)
+        {
+            if (string.IsNullOrWhiteSpace(Genre))
+                Genre = "Без жанра";
 
-                _library.AddItem(new Book(Title, Author, int.Parse(NumberOfPages), Genre, Isbn));
-                CloseRequested?.Invoke();
-                return Unit.Default;
-            });
+            if (string.IsNullOrWhiteSpace(Isbn))
+                Isbn = "Неизвестно";
+
+            _library.AddItem(new Book(Title, Author, int.Parse(NumberOfPages), Genre, Isbn));
+            CloseRequested?.Invoke();
+            return Unit.Default;
         }
 
         [ReactiveCommand]
         public void CloseWindowView()
         {
             CloseRequested?.Invoke();
+        }
+
+        public void Dispose()
+        {
+            _subscription?.Dispose();
         }
     }
 }

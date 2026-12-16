@@ -7,7 +7,7 @@ using ReactiveUI;
 
 namespace BookTrack.ViewModels
 {
-    public partial class AddMagazineViewModel : ReactiveObject
+    public partial class AddMagazineViewModel : ReactiveObject, IDisposable
     {
         [Reactive]
         public partial string Title { get; set; } = string.Empty;
@@ -21,12 +21,13 @@ namespace BookTrack.ViewModels
         public event Action? CloseRequested;
         private readonly Library _library;
         public ReactiveCommand<Unit, Unit> AddMagazineCommand { get;  }
+        private IDisposable? _subscription;
 
         public AddMagazineViewModel(Library library)
         {
             _library = library;
 
-            this.WhenAnyValue(vm => vm.Title)
+             _subscription = this.WhenAnyValue(vm => vm.Title)
                 .CombineLatest(
                 this.WhenAnyValue(vm => vm.IssueNumber),
                 (title, issueNumber) =>
@@ -35,18 +36,25 @@ namespace BookTrack.ViewModels
                     result > 0)
                 .Subscribe(can => CanAddMagazine = can);
             
-            AddMagazineCommand = ReactiveCommand.Create<Unit, Unit>(_ =>
-            {
-                _library.AddItem(new Magazine(Title, int.Parse(IssueNumber), ReleaseDate.DateTime));
-                CloseRequested?.Invoke();
-                return Unit.Default;
-            });
+            AddMagazineCommand = ReactiveCommand.Create<Unit, Unit>(AddMagazine);
+        }
+
+        private Unit AddMagazine(Unit _)
+        {
+            _library.AddItem(new Magazine(Title, int.Parse(IssueNumber), ReleaseDate.DateTime));
+            CloseRequested?.Invoke();
+            return Unit.Default;
         }
 
         [ReactiveCommand]
         public void CloseWindowView()
         {
             CloseRequested?.Invoke();
+        }
+
+        public void Dispose()
+        {
+            _subscription?.Dispose();
         }
     }
 }

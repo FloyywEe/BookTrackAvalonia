@@ -5,7 +5,7 @@ using ReactiveUI.SourceGenerators;
 
 namespace BookTrack.ViewModels;
 
-public partial class MainViewModel : ReactiveObject
+public partial class MainViewModel : ReactiveObject, IDisposable
 {
     private readonly Library _library;
 
@@ -33,12 +33,7 @@ public partial class MainViewModel : ReactiveObject
     }
     private void OnItemAdded(ILibraryItem item)
     {
-        if (item is Book book)
-            Books.Add(book);
-        else if (item is Magazine magazine)
-            Magazines.Add(magazine);
-        else if (item is Comic comic)
-            Comics.Add(comic);
+        AddItemToCollection(item);
     }
     
     private void OnItemRemoved(ILibraryItem item)
@@ -58,13 +53,18 @@ public partial class MainViewModel : ReactiveObject
         Comics.Clear();
         foreach (var el in _library.Items)
         {
-            if (el is Book book)
-                Books.Add(book);
-            else if (el is Magazine magazine)
-                Magazines.Add(magazine);
-            else if (el is Comic comic)
-                Comics.Add(comic);
+            AddItemToCollection(el);
         }
+    }
+
+    private void AddItemToCollection(ILibraryItem item)
+    {
+        if (item is Book book)
+            Books.Add(book);
+        else if (item is Magazine magazine)
+            Magazines.Add(magazine);
+        else if (item is Comic comic)
+            Comics.Add(comic);
     }
 
     [ReactiveCommand]
@@ -121,5 +121,12 @@ public partial class MainViewModel : ReactiveObject
     public void OpenAddComicView()
     {
         AddComicWindowRequested?.Invoke();
+    }
+
+    public void Dispose()
+    {
+        _library.ItemAdded -= OnItemAdded;
+        _library.ItemRemoved -= OnItemRemoved;
+        _library.ItemsImported -= OnItemsImported;
     }
 }
