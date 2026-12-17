@@ -1,11 +1,10 @@
 using System;
 using System.Collections.ObjectModel;
-using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
 namespace BookTrack.ViewModels;
 
-public partial class MainViewModel : ReactiveObject, IDisposable
+public partial class MainViewModel : ViewModelBase
 {
     private readonly Library _library;
 
@@ -20,6 +19,7 @@ public partial class MainViewModel : ReactiveObject, IDisposable
     public event Action? AddComicWindowRequested;
     public event Action? ExportLibraryRequested;
     public event Action? ImportLibraryRequested;
+
     public MainViewModel(Library library)
     {
         _library = library;
@@ -31,6 +31,7 @@ public partial class MainViewModel : ReactiveObject, IDisposable
         _library.ItemsImported += OnItemsImported;
         OnItemsImported();
     }
+
     private void OnItemAdded(ILibraryItem item)
     {
         AddItemToCollection(item);
@@ -123,10 +124,12 @@ public partial class MainViewModel : ReactiveObject, IDisposable
         AddComicWindowRequested?.Invoke();
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         _library.ItemAdded -= OnItemAdded;
         _library.ItemRemoved -= OnItemRemoved;
         _library.ItemsImported -= OnItemsImported;
+
+        base.Dispose();
     }
 }

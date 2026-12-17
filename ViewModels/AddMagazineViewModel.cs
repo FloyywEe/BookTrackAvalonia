@@ -7,7 +7,7 @@ using ReactiveUI;
 
 namespace BookTrack.ViewModels
 {
-    public partial class AddMagazineViewModel : ReactiveObject, IDisposable
+    public partial class AddMagazineViewModel : ViewModelBase
     {
         [Reactive]
         public partial string Title { get; set; } = string.Empty;
@@ -21,20 +21,19 @@ namespace BookTrack.ViewModels
         public event Action? CloseRequested;
         private readonly Library _library;
         public ReactiveCommand<Unit, Unit> AddMagazineCommand { get;  }
-        private IDisposable? _subscription;
 
         public AddMagazineViewModel(Library library)
         {
             _library = library;
 
-             _subscription = this.WhenAnyValue(vm => vm.Title)
+             Track(this.WhenAnyValue(vm => vm.Title)
                 .CombineLatest(
                 this.WhenAnyValue(vm => vm.IssueNumber),
                 (title, issueNumber) =>
                     !string.IsNullOrWhiteSpace(title) &&
                     int.TryParse(issueNumber, out int result) &&
                     result > 0)
-                .Subscribe(can => CanAddMagazine = can);
+                .Subscribe(can => CanAddMagazine = can));
             
             AddMagazineCommand = ReactiveCommand.Create<Unit, Unit>(AddMagazine);
         }
@@ -50,11 +49,6 @@ namespace BookTrack.ViewModels
         public void CloseWindowView()
         {
             CloseRequested?.Invoke();
-        }
-
-        public void Dispose()
-        {
-            _subscription?.Dispose();
         }
     }
 }

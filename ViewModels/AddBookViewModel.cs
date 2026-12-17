@@ -7,7 +7,7 @@ using System.Reactive.Linq;
 
 namespace BookTrack.ViewModels
 {
-    public partial class AddBookViewModel : ReactiveObject, IDisposable
+    public partial class AddBookViewModel : ViewModelBase
     {
         [Reactive]
         public partial string Title { get; set; } = string.Empty;
@@ -22,12 +22,11 @@ namespace BookTrack.ViewModels
         [Reactive]
         public partial bool CanAddBook { get; set; }
         public ReactiveCommand<Unit, Unit> AddBookCommand { get; }
-        private IDisposable? _subscription;
         public AddBookViewModel(Library library)
         {
             _library = library;
 
-            _subscription = this.WhenAnyValue(vm => vm.Title)
+            Track(this.WhenAnyValue(vm => vm.Title)
                 .CombineLatest(
                     this.WhenAnyValue(vm => vm.Author),
                     this.WhenAnyValue(vm => vm.NumberOfPages),
@@ -36,7 +35,7 @@ namespace BookTrack.ViewModels
                         !string.IsNullOrWhiteSpace(author) &&
                         int.TryParse(numberOfPages, out int result) &&
                         result > 0)
-                .Subscribe(can => CanAddBook = can);
+                .Subscribe(can => CanAddBook = can));
 
             AddBookCommand = ReactiveCommand.Create<Unit, Unit>(AddBook);
         }
@@ -58,11 +57,6 @@ namespace BookTrack.ViewModels
         public void CloseWindowView()
         {
             CloseRequested?.Invoke();
-        }
-
-        public void Dispose()
-        {
-            _subscription?.Dispose();
         }
     }
 }
